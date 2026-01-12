@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Matrix Seçimi</title>
+<style>
+body {
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:Arial, sans-serif;
+}
+
+canvas { position:fixed; top:0; left:0; }
+
+.container {
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    z-index:5;
+}
+
+#message {
+    color:#00ff99;
+    font-size:32px;
+    margin-bottom:25px;
+    display:none;
+    text-shadow:0 0 15px #00ff99;
+}
+
+.pill {
+    display:inline-block;
+    width:220px;
+    height:90px;
+    border-radius:60px;
+    line-height:90px;
+    font-size:24px;
+    color:white;
+    cursor:pointer;
+    margin:20px;
+    transition:0.3s;
+    box-shadow:0 0 25px rgba(255,255,255,0.4);
+}
+
+.blue {
+    background:linear-gradient(#66ccff, #0033aa);
+}
+.red {
+    background:linear-gradient(#ff6666, #990000);
+}
+
+.pill:hover {
+    transform:scale(1.1);
+    box-shadow:0 0 40px white;
+}
+
+.fade { animation:fadeOut 2s forwards; }
+@keyframes fadeOut { to { opacity:0; } }
+
+.shake { animation:shake 0.15s infinite; }
+@keyframes shake {
+    0%{transform:translate(0,0);}
+    25%{transform:translate(6px,0);}
+    50%{transform:translate(-6px,0);}
+    75%{transform:translate(6px,0);}
+    100%{transform:translate(0,0);}
+}
+
+.flash {
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:white;
+    opacity:0;
+    animation:flash 1s;
+    z-index:10;
+}
+@keyframes flash {
+    0%{opacity:0;}
+    50%{opacity:1;}
+    100%{opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <div id="message">Cehalet mutluluktur... Uyanıyorsun.</div>
+    <div class="pill blue" onclick="bluePill()">MAVİ HAP</div>
+    <div class="pill red" onclick="redPill()">KIRMIZI HAP</div>
+</div>
+
+<audio id="sound" src="whoosh.mp3"></audio>
+
+<script>
+// MATRIX YAĞMURU
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const letters = "01";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function draw() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#00ff00";
+    ctx.font = fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){
+        const text = letters[Math.floor(Math.random()*2)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+function playSound(){
+    document.getElementById("sound").play();
+}
+
+function bluePill(){
+    playSound();
+    document.getElementById("message").style.display="block";
+    document.body.classList.add("fade");
+    document.body.innerHTML += '<div class="flash"></div>';
+    setTimeout(()=>{ window.location.href="https://www.orneksite.com"; },2000);
+}
+
+function redPill(){
+    playSound();
+    document.body.classList.add("shake");
+    setTimeout(()=>{ window.location.href="video.html"; },1500);
+}
+</script>
+
+</body>
+</html>

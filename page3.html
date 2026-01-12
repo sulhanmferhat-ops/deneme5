@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistemin İçinde</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #001a0f 0%, #000 70%);
+      color: #00ff66;
+      font-family: 'Courier New', monospace;
+      overflow: hidden;
+    }canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.panel {
+  position: absolute;
+  border: 1px solid rgba(0,255,102,0.3);
+  box-shadow: 0 0 20px rgba(0,255,102,0.15);
+  backdrop-filter: blur(2px);
+  padding: 12px;
+  font-size: 12px;
+  background: rgba(0,0,0,0.35);
+}
+
+.panel.left { top: 20px; left: 20px; width: 260px; }
+.panel.right { top: 20px; right: 20px; width: 300px; }
+.panel.bottom { bottom: 20px; left: 50%; transform: translateX(-50%); width: 60%; text-align: center; }
+
+h1 {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  text-shadow: 0 0 10px #00ff66;
+}
+
+.status { line-height: 1.5; opacity: 0.9; }
+
+.scan {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00ff66, transparent);
+  box-shadow: 0 0 12px #00ff66;
+  animation: scan 4s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes scan {
+  0% { top: 10%; }
+  100% { top: 90%; }
+}
+
+.glitch {
+  animation: glitch 2.5s infinite;
+}
+
+@keyframes glitch {
+  0%, 100% { text-shadow: 0 0 10px #00ff66; }
+  20% { text-shadow: 2px 0 #00ff66, -2px 0 #009944; }
+  40% { text-shadow: -1px 0 #00ff66, 1px 0 #00cc55; }
+  60% { text-shadow: 3px 0 #00ff66, -3px 0 #006633; }
+  80% { text-shadow: 0 0 12px #00ff66; }
+}
+
+.center-core {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 3;
+  text-shadow: 0 0 20px #00ff66;
+}
+
+.center-core h2 { margin: 0; font-size: 36px; }
+.center-core p { margin: 8px 0 0; max-width: 520px; opacity: 0.85; }
+
+audio { display: none; }
+
+  </style>
+</head>
+<body><canvas id="matrix"></canvas>
+
+<div class="scan"></div><div class="hud">
+  <div class="panel left">
+    <h1>SİSTEM DURUMU</h1>
+    <div class="status">
+      CPU: %73<br>
+      Bellek: 18.2 TB / 32 TB<br>
+      Düğümler: 12.481 Aktif<br>
+      Gecikme: 3 ms<br>
+      Senkron: %99.98
+    </div>
+  </div>  <div class="panel right">
+    <h1>AĞ TRAFİĞİ</h1>
+    <div class="status">
+      Veri Akışı: 9.6 Gbps<br>
+      Şifreleme: AES-4096<br>
+      İzleme: AÇIK<br>
+      Anomali: TESPİT EDİLMEDİ
+    </div>
+  </div>  <div class="panel bottom">
+    <div class="status glitch">
+      Gerçeklik, hesaplanan bir simülasyondur. Algıladığın her şey, sistemin sana çizdiği bir arayüzdür.
+    </div>
+  </div>
+</div><div class="center-core">
+  <h2 class="glitch">SİSTEM ÇEKİRDEĞİ</h2>
+  <p>Veri yağmuru akarken, bilinç düğümlere bağlanır. Şehirler, makinelerin hesapladığı ihtimallerden ibarettir.</p>
+</div><audio id="bgm" autoplay loop>
+  <source src="matrix_ambient.mp3" type="audio/mpeg">
+</audio><script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const letters = "アァカサタナハマヤャラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const fontSize = 16;
+  let columns = Math.floor(canvas.width / fontSize);
+  let drops = new Array(columns).fill(0).map(() => Math.random() * canvas.height);
+
+  function draw() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#00ff66';
+    ctx.font = fontSize + 'px monospace';
+
+    for (let i = 0; i < drops.length; i++) {
+      const text = letters.charAt(Math.floor(Math.random() * letters.length));
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+
+  setInterval(draw, 30);
+
+  // Tarayıcı otomatik oynatmayı engellerse tıklamayla başlat
+  const bgm = document.getElementById('bgm');
+  document.body.addEventListener('click', () => {
+    if (bgm.paused) bgm.play();
+  });
+</script></body>
+</html>
